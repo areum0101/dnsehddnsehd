@@ -211,6 +211,15 @@
         <button type="button" class="circle-btn" data-close aria-label="닫기">✕</button>
       </div>
 
+      <h3 class="sheet-label">계정 · 동기화</h3>
+      <p class="sync-line"><i id="sync-dot" class="sync-dot"></i><span id="sync-status">확인 중…</span></p>
+      <form id="pin-form" class="input-row" autocomplete="off">
+        <input type="password" id="pin-input" inputmode="numeric" placeholder="PIN 번호" autocomplete="current-password">
+        <button type="submit" class="black-btn pin-btn">로그인</button>
+      </form>
+      <button type="button" id="sync-now" class="black-btn" hidden>지금 동기화</button>
+      <button type="button" id="logout-btn" class="white-btn" hidden>로그아웃</button>
+
       <h3 class="sheet-label">배경</h3>
       <div class="theme-switch">
         <button type="button" data-theme="light">흰 배경</button>
@@ -231,5 +240,8 @@
   </nav>
 
   <script src="app.js"></script>
+  <!-- ✏️ 여러 기기 동기화 설정은 firebase-config.js 에서 -->
+  <script src="firebase-config.js"></script>
+  <script type="module" src="sync.js"></script>
 </body>
 </html>

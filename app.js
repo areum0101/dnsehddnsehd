@@ -19,14 +19,20 @@
   const load = () => {
     try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; }
   };
-  let db = Object.assign({
+  const defaults = () => ({
     profile: { nick: '아름', motto: '', mottoCustom: false },
     banned: ['야채'],
     routines: {},
     days: {},
     weights: [],
-  }, load());
-  const save = () => localStorage.setItem(KEY, JSON.stringify(db));
+  });
+  let db = Object.assign(defaults(), load());
+  // 저장할 때마다 시간을 적어두고, 로그인 상태면 서버에도 올림 (sync.js)
+  const save = () => {
+    db.updatedAt = Date.now();
+    localStorage.setItem(KEY, JSON.stringify(db));
+    if (window.WorkoutSync) window.WorkoutSync.onSave();
+  };
 
   // ---------- 날짜 도우미 (항상 내 폰의 현지 시간 기준) ----------
   const pad = n => String(n).padStart(2, '0');
@@ -393,5 +399,15 @@
 
   function renderAll() { renderHome(); renderToday(); renderMonthly(); }
   renderAll();
+
+  // sync.js 가 쓰는 통로: 지금 데이터 꺼내기 / 서버 데이터로 바꾸기
+  window.WorkoutApp = {
+    get: () => db,
+    set: data => {
+      db = Object.assign(defaults(), data);
+      localStorage.setItem(KEY, JSON.stringify(db));
+      applyTheme(); renderAll();
+    },
+  };
   go(location.hash.slice(1) || 'home');
 })();

@@ -8,6 +8,7 @@
   --line: #dcdcdc;
 }
 
+[hidden] { display: none !important; }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html { font-size: var(--fs-base, 16px); }
 html, body { margin: 0; background: var(--white); }
@@ -343,3 +344,10 @@ body.dark .sheet-bg { background: rgba(0,0,0,.7); }
 .avatar { overflow: hidden; }
 .avatar img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 30%; }
 .avatar em { z-index: 1; }
+
+/* 계정 · 동기화 */
+.sync-line { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; font-size: 14px; color: var(--muted); }
+.sync-dot { width: 9px; height: 9px; border-radius: 50%; background: #bbb; flex: 0 0 auto; }
+.sync-dot.on { background: #f4a7bb; box-shadow: 0 0 0 3px var(--accent, #ffe5ec); }
+.pin-btn { width: auto; margin: 0; padding: 0 22px; flex: 0 0 auto; }
+#pin-form { margin-bottom: 10px; }

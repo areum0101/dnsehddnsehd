@@ -12,3 +12,12 @@ GitHub Pages로 여는 개인 운동 기록 사이트예요. 서버 없이 HTML/
 
 ## 주의
 기록은 브라우저 localStorage 에 저장돼요. 폰을 바꾸거나 브라우저 기록을 지우기 전에 홈 → 설정/백업 → "백업 파일 저장"을 눌러 두세요.
+
+## 여러 기기에서 기록 보기 (Firebase PIN 로그인)
+1. https://console.firebase.google.com 에서 프로젝트 만들기 (Google 애널리틱스는 꺼도 됨)
+2. **Authentication** → 시작하기 → 로그인 방법 **이메일/비밀번호** 사용 설정
+3. **Authentication → 사용자 → 사용자 추가**: 내 이메일 + PIN(6자리 이상 숫자)
+4. **Authentication → 설정 → 승인된 도메인**에 `areum0101.github.io` 추가
+5. **Firestore Database** → 데이터베이스 만들기 → **규칙** 탭에 `firestore.rules` 내용 붙여넣고 게시
+6. 프로젝트 설정(톱니바퀴) → 내 앱 → 웹 앱(`</>`) 추가 → 나오는 `firebaseConfig` 값을 `firebase-config.js`에 붙여넣고, `LOGIN_EMAIL`에 3번 이메일 적기
+7. 사이트 톱니바퀴 → PIN 입력 → 로그인. 다른 폰/컴퓨터에서도 같은 PIN으로 로그인하면 기록이 이어져요.
