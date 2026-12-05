@@ -121,11 +121,11 @@ hr.dashed { border: 0; border-top: 1.5px dashed var(--line); margin: 18px 0; }
 
 .banner {
   position: relative; background: var(--black); color: var(--white);
-  margin: 0 -20px 18px; padding: 44px 30px; text-align: center;
+  margin: 0 0 18px; padding: 22px 24px 16px; text-align: center; border-radius: 22px;
 }
-.banner p { margin: 0; font-size: var(--fs-banner, 1.1rem); line-height: 1.6; white-space: pre-line; }
+.banner p { margin: 0; font-size: var(--fs-banner, 1.6rem); font-weight: 800; line-height: 1.35; letter-spacing: -0.03em; white-space: pre-line; }
 .spark { position: absolute; color: #9a9a9a; font-size: .95rem; }
-.spark.s1 { left: 22%; top: 22px; } .spark.s2 { right: 22%; bottom: 22px; }
+.spark.s1 { left: 18px; top: 14px; } .spark.s2 { right: 18px; bottom: 14px; }
 
 /* 잔디 (회색 단계) */
 .grass {
@@ -337,7 +337,7 @@ body.dark .sheet-bg { background: rgba(0,0,0,.7); }
 /* 검정 띠 문구 직접 수정 */
 #motto { outline: none; border-radius: 10px; padding: 4px 8px; cursor: text; }
 #motto:focus { box-shadow: 0 0 0 1.5px var(--accent, #ffe5ec); }
-.banner-hint { display: block; margin-top: 8px; font-size: .72rem; color: #777; }
+.banner-hint { display: block; margin-top: 6px; font-size: 11px; color: #777; }
 
 /* 프로필 사진 */
 .avatar { overflow: hidden; }
