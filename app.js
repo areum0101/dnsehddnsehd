@@ -130,15 +130,21 @@
     $('week-days').textContent = Object.keys(db.days).filter(k => k >= weekStart && k <= th && worked(k)).length;
     $('total-days').textContent = Object.keys(db.days).filter(worked).length;
 
-    // 잔디: 5주(월~일) × 7일, 이번 주가 맨 오른쪽
+    // 잔디: 화면 가로에 꽉 차게 주(월~일) 개수를 정함, 이번 주가 맨 오른쪽
     const t = todayKey();
+    const box = $('grass');
+    const cell = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--grass-cell')) || 16;
+    const avail = (box.clientWidth || box.parentElement.clientWidth - 40) - 18;   // 요일 글자 자리 빼기
+    const weeks = Math.max(5, Math.min(53, Math.floor((avail + 3) / (cell + 3))));
+    box.style.setProperty('--weeks', weeks);
+    $('grass-weeks').textContent = weeks;
     const dow = (parse(t).getDay() + 6) % 7; // 월=0
-    const start = addDays(t, -dow - 7 * 4);
+    const start = addDays(t, -dow - 7 * (weeks - 1));
     const names = ['월', '화', '수', '목', '금', '토', '일'];
     let html = '';
     for (let r = 0; r < 7; r++) {
       html += `<span class="wd">${r % 2 === 0 ? names[r] : ''}</span>`;
-      for (let w = 0; w < 5; w++) {
+      for (let w = 0; w < weeks; w++) {
         const k = addDays(start, w * 7 + r);
         if (k > t) { html += '<span class="g future"></span>'; continue; }
         const q = ratio(k);
@@ -420,6 +426,8 @@
   applyTheme();
 
   function renderAll() { renderHome(); renderToday(); renderMonthly(); }
+  // 화면 크기가 바뀌면 (폰 가로/세로) 잔디 다시 그리기
+  let rz; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(renderHome, 150); });
   renderAll();
 
   // sync.js 가 쓰는 통로: 지금 데이터 꺼내기 / 서버 데이터로 바꾸기

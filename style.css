@@ -131,11 +131,11 @@ hr.dashed { border: 0; border-top: 1.5px dashed var(--line); margin: 18px 0; }
 
 /* 잔디 (회색 단계) */
 .grass {
-  display: grid; grid-template-columns: auto repeat(5, minmax(0, 34px)); gap: 6px;
-  align-items: center; justify-content: center; margin: 4px 0 10px;
+  display: grid; grid-template-columns: auto repeat(var(--weeks, 5), 1fr); gap: 3px;
+  align-items: center; margin: 4px 0 10px; width: 100%;
 }
-.grass .wd { font-size: .72rem; color: var(--muted); padding-right: 6px; }
-.g { display: inline-block; aspect-ratio: 1; border-radius: 7px; background: var(--white); }
+.grass .wd { font-size: 10px; color: var(--muted); padding-right: 4px; }
+.g { display: inline-block; aspect-ratio: 1; border-radius: 3px; background: var(--white); }
 .grass .g { width: 100%; }
 .g.l1 { background: #d2d2d2; } .g.l2 { background: #a3a3a3; }
 .g.l3 { background: #5c5c5c; } .g.l4 { background: var(--black); }

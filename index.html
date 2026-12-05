@@ -22,6 +22,7 @@
       --font: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
 
       --fs-base: 10px;          /* 전체 크기 (이거 하나만 키워도 전부 커져요) */
+      --grass-cell: 16px;       /* 잔디 네모 크기 (작게 하면 더 많은 주가 들어가요) */
       --gap-top-label: -20px;     /* "MY PROFILE" 과 닉네임 사이 간격 (숫자 키우면 벌어져요, -10px 처럼 빼기도 돼요) */
       --fs-top-label: 1.5rem;     /* 홈 맨 위 "MY PROFILE" 제목 */
       --fs-name: 3rem;          /* 홈 맨 위 닉네임 */
@@ -88,7 +89,7 @@
       </div>
 
       <h2 class="sec-title">MY GRASS</h2>
-      <p class="muted small sec-sub">최근 5주 출석 잔디 · 꾸준히 쌓는 노력의 흔적</p>
+      <p class="muted small sec-sub">최근 <span id="grass-weeks">5</span>주 출석 잔디 · 꾸준히 쌓는 노력의 흔적</p>
       <div class="gray-card">
         <div id="grass" class="grass"></div>
         <div class="grass-legend muted">
