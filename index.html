@@ -21,20 +21,20 @@
       /* 글꼴: 맨 앞 이름이 먼저 쓰이고, 없으면 다음 걸 써요 */
       --font: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
 
-      --fs-base: 16px;          /* 전체 크기 (이거 하나만 키워도 전부 커져요) */
+      --fs-base: 10px;          /* 전체 크기 (이거 하나만 키워도 전부 커져요) */
       --fs-name: 3rem;          /* 홈 맨 위 닉네임 */
-      --fs-page-title: 1.6rem;  /* 투데이 날짜, 캘린더 "2026년 12월" */
-      --fs-section: 1.35rem;    /* 섹션 제목 (MY GRASS, 힘든지수 등) */
-      --fs-card-title: 1.2rem;  /* 회색 카드 안 제목 (오늘 루틴, 식단 로그 등) */
-      --fs-text: 1.05rem;       /* 일반 글자 */
-      --fs-small: .85rem;       /* 작은 회색 설명 글자 */
-      --fs-button: 1.05rem;     /* 검정 버튼 글자 */
-      --fs-banner: 1.1rem;      /* 홈 검정 띠 각오 문구 */
+      --fs-page-title: 3rem;  /* 투데이 날짜, 캘린더 "2026년 12월" */
+      --fs-section: 2rem;    /* 섹션 제목 (MY GRASS, 힘든지수 등) */
+      --fs-card-title: 2rem;  /* 회색 카드 안 제목 (오늘 루틴, 식단 로그 등) */
+      --fs-text: 1.25rem;       /* 일반 글자 */
+      --fs-small: 1.25rem;       /* 작은 회색 설명 글자 */
+      --fs-button: 1.25rem;     /* 검정 버튼 글자 */
+      --fs-banner: 1rem;      /* 홈 검정 띠 각오 문구 */
       --fs-big-number: 3rem;    /* 힘든지수 큰 숫자 */
-      --fs-nav: 1.05rem;        /* 아래 메뉴 (홈/투데이/캘린더) */
+      --fs-nav: 1.3rem;        /* 아래 메뉴 (홈/투데이/캘린더) */
 
-      --fw-name: 900;           /* 닉네임 굵기 (100 얇게 ~ 900 아주 굵게) */
-      --fw-title: 800;          /* 제목 굵기 */
+      --fw-name: 600;           /* 닉네임 굵기 (100 얇게 ~ 900 아주 굵게) */
+      --fw-title: 600;          /* 제목 굵기 */
     }
   </style>
   <!-- Pretendard 글꼴 불러오기 (다른 글꼴 쓰려면 이 줄을 바꾸고 위 --font 맨 앞 이름도 바꿔요) -->
@@ -72,7 +72,7 @@
       <button class="log-card" id="my-log" type="button">
         <span class="serif">My Log.</span>
         <span id="mylog-text">투데이에 최근 기록된 내용이 여기에 표시돼요</span>
-        <span class="muted small" id="mylog-sub">오늘의 컨디션을 남겨보세요</span>
+        <span class="muted small" id="mylog-sub">오늘의 컨디션은 어때?</span>
         <span class="chev">›</span>
       </button>
 
@@ -130,7 +130,7 @@
       </div>
       <button type="button" class="black-btn" id="edit-routine">＋ 이번 달 루틴 담기</button>
 
-      <h2 class="sec-title">힘든지수</h2>
+      <h2 class="sec-title">얼마나힘들었게</h2>
       <p class="muted small sec-sub" id="diff-label">슬라이더를 움직여 주세요</p>
       <div class="gray-card">
         <div class="diff-num"><b id="diff-val">-</b><span>/10</span></div>
