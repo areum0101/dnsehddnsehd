@@ -74,7 +74,7 @@ button { cursor: pointer; }
 .input-row select { width: auto; flex: 0 0 auto; appearance: none; text-align: center; font-weight: 700; }
 
 /* ---------- 홈 ---------- */
-.page-head { display: flex; justify-content: space-between; align-items: center; margin: 6px 0 8px; }
+.page-head { display: flex; justify-content: space-between; align-items: center; margin: 6px 0 1px; }
 .name { font-size: var(--fs-name, 3rem); font-weight: var(--fw-name, 900); margin: 0; letter-spacing: -0.04em; display: flex; align-items: baseline; gap: 6px; }
 .pencil { background: none; border: 0; color: var(--muted); font-size: 1.3rem; padding: 0 4px; }
 .page-head .circle-btn { box-shadow: none; border: 0; font-size: 2rem; }
