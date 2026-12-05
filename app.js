@@ -110,7 +110,6 @@
     if (document.activeElement !== $('motto')) {
       $('motto').textContent = db.profile.mottoCustom && db.profile.motto ? db.profile.motto : DEFAULT_MOTTO;
     }
-    $('avatar').textContent = (db.profile.nick || '?').slice(0, 1);
     const th = todayKey();
     $('month-days').textContent = Object.keys(db.days).filter(k => monthOf(k) === monthOf(th) && k <= th && worked(k)).length;
 
