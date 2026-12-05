@@ -20,7 +20,7 @@
     try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; }
   };
   let db = Object.assign({
-    profile: { nick: '아름', motto: '오늘도 운동 안 가면\n걍 나가 뒤져야겟지' },
+    profile: { nick: '아름', motto: '', mottoCustom: false },
     banned: ['야채'],
     routines: {},
     days: {},
@@ -37,6 +37,7 @@
   const todayKey = () => keyOf(new Date());
   const short = k => `${Number(k.slice(5, 7))}/${Number(k.slice(8))}`;
   const $ = id => document.getElementById(id);
+  const DEFAULT_MOTTO = document.getElementById('motto').textContent.trim();
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
   // ---------- 데이터 도우미 ----------
@@ -105,8 +106,10 @@
   // ================= HOME =================
   function renderHome() {
     $('nick').textContent = db.profile.nick;
-    $('motto').textContent = db.profile.motto || '반가워요!\n앞으로 같이 운동해요';
-    if (document.activeElement !== $('motto-input')) $('motto-input').value = '';
+    // 사이트에서 직접 고친 문구가 있으면 그걸, 없으면 index.html 에 적힌 기본 문구를 보여줌
+    if (document.activeElement !== $('motto')) {
+      $('motto').textContent = db.profile.mottoCustom && db.profile.motto ? db.profile.motto : DEFAULT_MOTTO;
+    }
     $('avatar').textContent = (db.profile.nick || '?').slice(0, 1);
     const th = todayKey();
     $('month-days').textContent = Object.keys(db.days).filter(k => monthOf(k) === monthOf(th) && k <= th && worked(k)).length;
@@ -169,11 +172,12 @@
     db.profile.nick = nick.trim() || db.profile.nick;
     save(); renderHome();
   });
-  $('motto-input').addEventListener('keydown', e => {
-    if (e.key !== 'Enter' || e.isComposing) return;
-    const v = e.target.value.trim();
-    if (!v) return;
-    db.profile.motto = v; save(); e.target.value = ''; e.target.blur(); renderHome();
+  // 검정 띠 문구: 눌러서 바로 수정, 다른 곳 누르면 저장 (다 지우면 기본 문구로 돌아감)
+  $('motto').addEventListener('blur', e => {
+    const v = e.target.innerText.trim();
+    db.profile.motto = v;
+    db.profile.mottoCustom = !!v && v !== DEFAULT_MOTTO;
+    save(); renderHome();
   });
   // 설정 창 열기 / 닫기
   const sheet = $('settings-sheet');

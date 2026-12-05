@@ -333,3 +333,8 @@ body.dark #donut circle[stroke="#fff"] { stroke: var(--accent); }
 .sheet-label { font-size: var(--fs-text, 1.05rem); font-weight: 800; margin: 22px 0 10px; }
 body.dark .sheet-panel { background: #121212; border-top: 1px solid #2a2a2a; }
 body.dark .sheet-bg { background: rgba(0,0,0,.7); }
+
+/* 검정 띠 문구 직접 수정 */
+#motto { outline: none; border-radius: 10px; padding: 4px 8px; cursor: text; }
+#motto:focus { box-shadow: 0 0 0 1.5px var(--accent, #ffe5ec); }
+.banner-hint { display: block; margin-top: 8px; font-size: .72rem; color: #777; }
