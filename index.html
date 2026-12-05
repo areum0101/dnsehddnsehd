@@ -213,12 +213,31 @@
 
       <h3 class="sheet-label">계정 · 동기화</h3>
       <p class="sync-line"><i id="sync-dot" class="sync-dot"></i><span id="sync-status">확인 중…</span></p>
-      <form id="pin-form" class="input-row" autocomplete="off">
+
+      <!-- PIN 로그인 (처음 연결을 마친 뒤) -->
+      <form id="pin-form" class="input-row" autocomplete="off" hidden>
         <input type="password" id="pin-input" inputmode="numeric" placeholder="PIN 번호" autocomplete="current-password">
         <button type="submit" class="black-btn pin-btn">로그인</button>
       </form>
+
+      <!-- 처음 연결: 깃허브 토큰 + PIN 정하기 -->
+      <form id="setup-form" autocomplete="off" hidden>
+        <input type="password" id="setup-token" class="pill-input" placeholder="깃허브 토큰 (github_pat_로 시작)">
+        <input type="password" id="setup-pin" class="pill-input" inputmode="numeric" placeholder="새 PIN (8자리 이상)">
+        <input type="password" id="setup-pin2" class="pill-input" inputmode="numeric" placeholder="PIN 한 번 더">
+        <button type="submit" class="black-btn">연결하기</button>
+      </form>
+
+      <!-- 연결 후: 다른 기기용 잠긴 열쇠 -->
+      <div id="key-box" hidden>
+        <p class="small">다른 기기에서도 PIN만으로 들어가려면, 아래 글자를 <b>sync-config.js</b>의 <code>LOCKED_KEY</code> 따옴표 안에 붙여넣고 커밋 &amp; 동기화하세요. (PIN 없이는 못 푸는 글자라 공개돼도 괜찮아요)</p>
+        <textarea id="key-text" class="key-text" readonly></textarea>
+        <button type="button" id="key-copy" class="black-btn">복사하기</button>
+      </div>
+
       <button type="button" id="sync-now" class="black-btn" hidden>지금 동기화</button>
       <button type="button" id="logout-btn" class="white-btn" hidden>로그아웃</button>
+      <button type="button" id="setup-again" class="link-btn" hidden>처음 연결 다시 하기</button>
 
       <h3 class="sheet-label">프로필 사진</h3>
       <p class="muted small sec-sub">홈의 사진을 누르면 바꿀 수 있어요.</p>
@@ -244,8 +263,8 @@
   </nav>
 
   <script src="app.js"></script>
-  <!-- ✏️ 여러 기기 동기화 설정은 firebase-config.js 에서 -->
-  <script src="firebase-config.js"></script>
-  <script type="module" src="sync.js"></script>
+  <!-- ✏️ 여러 기기 동기화 설정은 sync-config.js 에서 -->
+  <script src="sync-config.js"></script>
+  <script src="sync.js"></script>
 </body>
 </html>

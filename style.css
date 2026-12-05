@@ -364,3 +364,6 @@ label.avatar { display: block; cursor: pointer; }
 /* 투데이 날짜 + 요일: 한 줄로, 좁은 화면에선 글자 자동으로 줄임 */
 .date-title { white-space: nowrap; text-align: center; font-size: min(var(--fs-page-title, 1.6rem), 6.2vw); }
 .date-title .wday { display: block; font-size: .5em; font-weight: 600; color: var(--muted); margin-top: 2px; }
+#setup-form .pill-input { margin-bottom: 8px; }
+.key-text { width: 100%; height: 80px; border: 0; border-radius: 14px; background: var(--gray); color: var(--black); padding: 12px; font-size: 12px; font-family: monospace; word-break: break-all; margin: 6px 0 8px; resize: none; }
+#key-box code { background: var(--gray); padding: 1px 5px; border-radius: 5px; }
