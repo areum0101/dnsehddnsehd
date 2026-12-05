@@ -165,11 +165,15 @@
   $('weight-date').value = todayKey();
   $('weight-form').addEventListener('submit', e => {
     e.preventDefault();
-    const date = $('weight-date').value, kg = Number($('weight-kg').value);
-    if (!date || !kg) return;
+    // "69.8kg", "69,8" 처럼 써도 숫자만 골라서 저장
+    const date = $('weight-date').value || todayKey();
+    const kg = Math.round(parseFloat($('weight-kg').value.replace(',', '.').replace(/[^0-9.]/g, '')) * 10) / 10;
+    const msg = t => { $('weight-msg').textContent = t; $('weight-msg').hidden = false; };
+    if (!kg || kg < 20 || kg > 300) { msg('숫자로 몸무게를 적어주세요 (예: 69.8)'); return; }
     db.weights = db.weights.filter(w => w.date !== date);
     db.weights.push({ date, kg });
-    save(); $('weight-kg').value = ''; renderHome();
+    save(); $('weight-kg').value = ''; $('weight-kg').blur(); renderHome();
+    msg(`${short(date)} ${kg}kg 저장했어요 ✓`);
   });
 
   $('edit-profile').addEventListener('click', () => {

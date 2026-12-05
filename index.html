@@ -99,9 +99,10 @@
         <div id="weight-chart" class="chart"></div>
       </div>
       <form id="weight-form" class="input-row">
-        <input type="date" id="weight-date" required>
-        <input type="number" id="weight-kg" step="0.1" min="20" max="300" placeholder="몸무게 kg" required>
+        <input type="date" id="weight-date">
+        <input type="text" id="weight-kg" inputmode="decimal" autocomplete="off" placeholder="몸무게 (예: 69.8)">
       </form>
+      <p id="weight-msg" class="muted small center" hidden></p>
       <button class="black-btn" type="submit" form="weight-form">＋ 몸무게 기록</button>
 
     </section>
