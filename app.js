@@ -112,6 +112,7 @@
   // ================= HOME =================
   function renderHome() {
     $('nick').textContent = db.profile.nick;
+    $('avatar-img').src = db.profile.photo || 'profile.jpg?v=1';
     // 사이트에서 직접 고친 문구가 있으면 그걸, 없으면 index.html 에 적힌 기본 문구를 보여줌
     if (document.activeElement !== $('motto')) {
       $('motto').textContent = db.profile.mottoCustom && db.profile.motto ? db.profile.motto : DEFAULT_MOTTO;
@@ -189,6 +190,23 @@
   const openSheet = () => { sheet.hidden = false; requestAnimationFrame(() => sheet.classList.add('open')); document.body.style.overflow = 'hidden'; };
   const closeSheet = () => { sheet.classList.remove('open'); document.body.style.overflow = ''; setTimeout(() => { sheet.hidden = true; }, 200); };
   $('go-settings').addEventListener('click', openSheet);
+
+  // 프로필 사진: 사진 누르면 앨범에서 골라서 바꾸기 (작게 줄여서 이 기기에 저장)
+  $('photo-input').addEventListener('change', async e => {
+    const f = e.target.files[0];
+    e.target.value = '';
+    if (!f) return;
+    try {
+      const img = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = URL.createObjectURL(f); });
+      const W = 600, H = 800, s = Math.max(W / img.width, H / img.height);
+      const c = document.createElement('canvas'); c.width = W; c.height = H;
+      c.getContext('2d').drawImage(img, (W - img.width * s) / 2, (H - img.height * s) / 2, img.width * s, img.height * s);
+      URL.revokeObjectURL(img.src);
+      db.profile.photo = c.toDataURL('image/jpeg', 0.82);
+      save(); renderHome();
+    } catch { alert('이 사진은 열 수 없어요. 다른 사진으로 해볼래요?'); }
+  });
+  $('photo-reset').addEventListener('click', () => { delete db.profile.photo; save(); renderHome(); closeSheet(); });
   sheet.addEventListener('click', e => { if (e.target.closest('[data-close]')) closeSheet(); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !sheet.hidden) closeSheet(); });
   $('my-log').addEventListener('click', () => go('today'));
@@ -220,7 +238,7 @@
   function renderToday() {
     $('today-date').value = cur;
     const cd = parse(cur);
-    $('today-label').textContent = `${cd.getFullYear()}년 ${cd.getMonth() + 1}월 ${cd.getDate()}일`;
+    $('today-label').innerHTML = `${cd.getFullYear()}년 ${cd.getMonth() + 1}월 ${cd.getDate()}일 <small class="wday">${'일월화수목금토'[cd.getDay()]}요일</small>`;
     const m = monthOf(cur);
     $('routine-month').textContent = `${Number(m.slice(5))}월`;
     const r = routineFor(m);

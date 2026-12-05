@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#ffffff">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="운동 기록">
@@ -52,7 +52,7 @@
 
       <div class="profile">
         <!-- ✏️ 프로필 사진: profile.jpg 파일을 다른 사진으로 바꾸면 돼요 -->
-        <div class="avatar"><img src="profile.jpg?v=1" alt="프로필 사진"><em>me now</em></div>
+        <label class="avatar" title="눌러서 사진 바꾸기"><img id="avatar-img" src="profile.jpg?v=1" alt="프로필 사진"><em>me now</em><i class="avatar-cam">📷</i><input type="file" id="photo-input" accept="image/*" hidden></label>
         <div class="stats">
           <h2 class="label-title">MY PROFILE</h2>
           <dl>
@@ -219,6 +219,10 @@
       </form>
       <button type="button" id="sync-now" class="black-btn" hidden>지금 동기화</button>
       <button type="button" id="logout-btn" class="white-btn" hidden>로그아웃</button>
+
+      <h3 class="sheet-label">프로필 사진</h3>
+      <p class="muted small sec-sub">홈의 사진을 누르면 바꿀 수 있어요.</p>
+      <button type="button" id="photo-reset" class="white-btn">기본 사진으로 되돌리기</button>
 
       <h3 class="sheet-label">배경</h3>
       <div class="theme-switch">

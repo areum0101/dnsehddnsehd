@@ -10,7 +10,8 @@
 
 [hidden] { display: none !important; }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-html { font-size: var(--fs-base, 16px); }
+html { font-size: var(--fs-base, 16px); touch-action: manipulation; }
+* { touch-action: manipulation; }
 html, body { margin: 0; background: var(--white); }
 body {
   font-family: var(--font, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif);
@@ -351,3 +352,15 @@ body.dark .sheet-bg { background: rgba(0,0,0,.7); }
 .sync-dot.on { background: #f4a7bb; box-shadow: 0 0 0 3px var(--accent, #ffe5ec); }
 .pin-btn { width: auto; margin: 0; padding: 0 22px; flex: 0 0 auto; }
 #pin-form { margin-bottom: 10px; }
+
+/* 프로필 사진 바꾸기 */
+label.avatar { display: block; cursor: pointer; }
+.avatar .avatar-cam {
+  position: absolute; right: 8px; bottom: 8px; z-index: 1;
+  width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center;
+  background: rgba(255,255,255,.9); font-size: 15px; font-style: normal; box-shadow: 0 2px 6px rgba(0,0,0,.15);
+}
+
+/* 투데이 날짜 + 요일: 한 줄로, 좁은 화면에선 글자 자동으로 줄임 */
+.date-title { white-space: nowrap; text-align: center; font-size: min(var(--fs-page-title, 1.6rem), 6.2vw); }
+.date-title .wday { display: block; font-size: .5em; font-weight: 600; color: var(--muted); margin-top: 2px; }
