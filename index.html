@@ -103,14 +103,6 @@
       </form>
       <button class="black-btn" type="submit" form="weight-form">＋ 몸무게 기록</button>
 
-      <h2 class="sec-title" id="settings">SETTINGS</h2>
-      <p class="muted small sec-sub">기록은 이 폰(브라우저)에만 저장돼요. 폰을 바꾸기 전에 백업해 두세요.</p>
-      <div class="theme-switch">
-        <button type="button" data-theme="light">흰 배경</button>
-        <button type="button" data-theme="dark">검정 배경</button>
-      </div>
-      <button id="export-btn" class="black-btn" type="button">백업 파일 저장</button>
-      <label class="white-btn">백업 불러오기<input type="file" id="import-file" accept="application/json" hidden></label>
     </section>
 
     <!-- ================= 투데이 ================= -->
@@ -208,6 +200,28 @@
       </div>
     </section>
   </main>
+
+  <!-- ================= 설정 창 (톱니바퀴 누르면 열림) ================= -->
+  <div id="settings-sheet" class="sheet" hidden>
+    <div class="sheet-bg" data-close></div>
+    <div class="sheet-panel" role="dialog" aria-label="설정">
+      <div class="sheet-head">
+        <h2>설정</h2>
+        <button type="button" class="circle-btn" data-close aria-label="닫기">✕</button>
+      </div>
+
+      <h3 class="sheet-label">배경</h3>
+      <div class="theme-switch">
+        <button type="button" data-theme="light">흰 배경</button>
+        <button type="button" data-theme="dark">검정 배경</button>
+      </div>
+
+      <h3 class="sheet-label">백업</h3>
+      <p class="muted small sec-sub">기록은 이 폰(브라우저)에만 저장돼요. 폰을 바꾸기 전에 백업해 두세요.</p>
+      <button id="export-btn" class="black-btn" type="button">백업 파일 저장</button>
+      <label class="white-btn">백업 불러오기<input type="file" id="import-file" accept="application/json" hidden></label>
+    </div>
+  </div>
 
   <nav class="bottom-nav">
     <button data-go="home" class="active"><i>★</i>홈</button>

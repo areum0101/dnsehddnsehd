@@ -194,7 +194,13 @@
     if (!v) return;
     db.profile.motto = v; save(); e.target.value = ''; e.target.blur(); renderHome();
   });
-  $('go-settings').addEventListener('click', () => $('settings').scrollIntoView({ behavior: 'smooth' }));
+  // 설정 창 열기 / 닫기
+  const sheet = $('settings-sheet');
+  const openSheet = () => { sheet.hidden = false; requestAnimationFrame(() => sheet.classList.add('open')); document.body.style.overflow = 'hidden'; };
+  const closeSheet = () => { sheet.classList.remove('open'); document.body.style.overflow = ''; setTimeout(() => { sheet.hidden = true; }, 200); };
+  $('go-settings').addEventListener('click', openSheet);
+  sheet.addEventListener('click', e => { if (e.target.closest('[data-close]')) closeSheet(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !sheet.hidden) closeSheet(); });
   $('my-log').addEventListener('click', () => go('today'));
 
   $('export-btn').addEventListener('click', () => {
