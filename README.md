@@ -26,3 +26,11 @@ GitHub Pages로 여는 개인 운동 기록 사이트예요. 서버 없이 HTML/
 5. 이제 다른 폰/컴퓨터에서는 톱니바퀴 → PIN만 치면 기록이 이어져요
 
 토큰 기한이 끝나면 2번에서 새 토큰을 만들고 "처음 연결 다시 하기"로 3~4번을 다시 하면 돼요.
+
+## 아이폰 홈 화면 위젯 (Scriptable)
+1. App Store 에서 **Scriptable** (무료) 설치
+2. 사파리로 https://areum0101.github.io/dnsehddnsehd/widget/workout-widget.js 열기 → 전체 선택 → 복사
+3. Scriptable → 오른쪽 위 ＋ → 붙여넣기 → 맨 위 제목을 `운동 기록`으로 → Done
+4. 위젯용 **읽기 전용 토큰** 만들기: https://github.com/settings/personal-access-tokens/new → `workout-data` 만 선택 → Contents: **Read-only**
+5. Scriptable 에서 `운동 기록` 한 번 눌러 실행 → 토큰 붙여넣기 → 저장 (아이폰 키체인에 저장됨)
+6. 홈 화면 길게 누르기 → 왼쪽 위 ＋ → Scriptable → 중간 크기 위젯 추가 → 위젯 길게 눌러 "위젯 편집" → Script: `운동 기록`
