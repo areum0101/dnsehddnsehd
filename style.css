@@ -245,3 +245,70 @@ input[type=range] { width: 100%; accent-color: var(--black); }
 .bottom-nav i { font-style: normal; font-size: 1.3rem; line-height: 1.2; visibility: hidden; }
 .bottom-nav button.active { color: var(--black); font-weight: 800; }
 .bottom-nav button.active i { visibility: visible; }
+
+/* ---------- 포인트 컬러 #ffe5ec ---------- */
+:root { --accent: #ffe5ec; --on-accent: #111111; }
+.chip { background: var(--accent); color: var(--on-accent); }
+.badge { background: var(--accent); color: var(--on-accent); }
+.avatar em { background: var(--accent); color: var(--on-accent); }
+.spark { color: var(--accent); }
+.log-card .serif::after { content: " ♡"; color: #f4a7bb; }
+.ban-tag { background: var(--accent); color: var(--on-accent); }
+.check input:checked { background: var(--accent); border-color: var(--accent); }
+.check input:checked::after { color: var(--on-accent); }
+.msg-card { background: var(--accent); }
+.msg-card .star { color: #f4b6c6; }
+.cal-day.today .n { background: var(--accent); }
+.dot.today-dot { background: var(--accent); border: 1px solid #f4b6c6; }
+.dark-card h2::before { content: "★ "; color: var(--accent); }
+.g.today { box-shadow: 0 0 0 2px var(--gray), 0 0 0 4px #f4a7bb; }
+/* ===== 검정 배경 테마 ===== */
+body.dark {
+  --black: #f2f2f2; --white: #000000; --gray: #1a1a1a; --gray2: #2e2e2e;
+  --muted: #8a8a8a; --line: #333333;
+}
+body.dark .avatar { background: linear-gradient(160deg, #262626, #121212); }
+body.dark .avatar span { background: #2a2a2a; color: #f2f2f2; box-shadow: none; }
+body.dark .avatar em { background: #f2f2f2; color: #000; }
+body.dark .chip { background: #444; color: #f2f2f2; }
+body.dark .banner { background: #1a1a1a; color: #f2f2f2; }
+body.dark .dark-card { background: #1a1a1a; color: #f2f2f2; border: 1px solid #333; }
+body.dark .dark-card b { color: #fff; }
+body.dark .circle-btn { box-shadow: none; }
+body.dark .page-head svg { fill: #f2f2f2; }
+body.dark .g.l1 { background: #3a3a3a; } body.dark .g.l2 { background: #6a6a6a; }
+body.dark .g.l3 { background: #a8a8a8; } body.dark .g.l4 { background: #f2f2f2; }
+body.dark .g.future { border-color: #333; }
+body.dark .grass .g:not([class*="l"]):not(.future), body.dark .g.l0 { background: #000; }
+body.dark .chart svg [stroke="#111"] { stroke: #f2f2f2; }
+body.dark .chart svg [fill="#111"] { fill: #f2f2f2; }
+body.dark .chart svg circle[fill="#fff"] { fill: #000; }
+body.dark .chart svg line { stroke: #333; }
+body.dark .bottom-nav { background: rgba(26,26,26,.95); box-shadow: 0 8px 30px rgba(0,0,0,.6); }
+body.dark .bottom-nav button { color: #666; }
+body.dark .bottom-nav button.active { color: #f2f2f2; }
+body.dark .check input { border-color: #555; }
+body.dark .check input:checked::after { color: #f2f2f2; }
+body.dark .msg-card .star { color: #444; }
+body.dark .pill-input::placeholder, body.dark .input-row input::placeholder { color: #555; }
+body.dark input[type=date] { color-scheme: dark; }
+html:has(body.dark), body.dark { background: #000; }
+body.dark { min-height: 100vh; }
+body.dark .msg-card { background: #1a1a1a; border: 1px solid var(--accent); }
+body.dark .msg-card .star { color: var(--accent); }
+body.dark .check input:checked::after { color: var(--on-accent); }
+body.dark .bottom-nav i { color: var(--accent); }
+body.dark .bottom-nav button.active { color: var(--accent); }
+body.dark .sec-title, body.dark .label-title { color: var(--accent); }
+body.dark .cal-day.today .n { color: #111; }
+body.dark .chart svg [stroke="#111"] { stroke: var(--accent); }
+body.dark .chart svg [fill="#111"] { fill: var(--accent); }
+body.dark #donut circle[stroke="#fff"] { stroke: var(--accent); }
+
+/* 배경 선택 버튼 */
+.theme-switch { display: flex; gap: 8px; margin-bottom: 10px; }
+.theme-switch button {
+  flex: 1; border-radius: 18px; padding: 15px; font-weight: 700;
+  border: 1.5px solid var(--gray2); background: var(--gray); color: var(--muted);
+}
+.theme-switch button.on { border-color: #f4a7bb; background: var(--accent); color: #111; }

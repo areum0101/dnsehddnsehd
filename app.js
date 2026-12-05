@@ -390,6 +390,18 @@
   }
   document.querySelectorAll('.bottom-nav button').forEach(b => b.addEventListener('click', () => go(b.dataset.go)));
 
+  // ================= 배경 테마 =================
+  function applyTheme() {
+    const dark = db.theme === 'dark';
+    document.body.classList.toggle('dark', dark);
+    document.querySelector('meta[name=theme-color]').content = dark ? '#000000' : '#ffffff';
+    document.querySelectorAll('[data-theme]').forEach(b => b.classList.toggle('on', b.dataset.theme === (dark ? 'dark' : 'light')));
+  }
+  document.querySelectorAll('[data-theme]').forEach(b => b.addEventListener('click', () => {
+    db.theme = b.dataset.theme; save(); applyTheme();
+  }));
+  applyTheme();
+
   function renderAll() { renderHome(); renderToday(); renderMonthly(); }
   renderAll();
   go(location.hash.slice(1) || 'home');
