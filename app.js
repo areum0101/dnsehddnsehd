@@ -13,7 +13,6 @@
     '철봉 매달리기 10초 × 3세트',
     '마무리 걷기 5분',
   ];
-  const BADGES = [3, 5, 7, 14, 30, 50, 100];
   const DIFF_LABELS = ['', '1도안힘듬', '이정도쯤이야', '낫배드', '아직까진 갠춘', '흠..', '조금 힘든데?', '오씹', '오씨ㅏㄹ', '개씹쳐힘들다', '내일사망'];
 
   // ---------- 저장소 ----------
@@ -61,22 +60,6 @@
   }
   const worked = k => ratio(k) > 0;
 
-  function streakEndingAt(k) {
-    let n = 0;
-    while (worked(k)) { n++; k = addDays(k, -1); }
-    return n;
-  }
-  function currentStreak() {
-    const t = todayKey();
-    // 오늘 아직 안 했으면 어제까지의 연속 기록을 보여줌
-    return worked(t) ? streakEndingAt(t) : streakEndingAt(addDays(t, -1));
-  }
-  function bestStreakEver() {
-    let best = 0;
-    Object.keys(db.days).forEach(k => { if (worked(k) && !worked(addDays(k, -1))) best = Math.max(best, forwardRun(k)); });
-    return best;
-  }
-  function forwardRun(k) { let n = 0; while (worked(k)) { n++; k = addDays(k, 1); } return n; }
 
   const bannedHit = text => db.banned.find(w => w && text.includes(w));
 
@@ -133,12 +116,10 @@
     $('mylog-text').textContent = lastMemo ? db.days[lastMemo].memo : '투데이에 최근 기록된 내용이 여기에 표시돼요';
     $('mylog-sub').textContent = lastMemo ? `${short(lastMemo)} 컨디션 한 줄` : '오늘의 컨디션을 남겨보세요';
 
-    const s = currentStreak();
-    $('streak').textContent = s;
-    const best = Math.max(s, bestStreakEver());
-    $('best-streak').textContent = best;
-    $('badges').innerHTML = BADGES.map(n =>
-      `<span class="badge ${best >= n ? '' : 'locked'}">${best >= n ? '★' : '☆'} ${n}일 연속</span>`).join('');
+    // 운동한 날 수 (이번 주 월요일부터 / 전체)
+    const weekStart = addDays(th, -((parse(th).getDay() + 6) % 7));
+    $('week-days').textContent = Object.keys(db.days).filter(k => k >= weekStart && k <= th && worked(k)).length;
+    $('total-days').textContent = Object.keys(db.days).filter(worked).length;
 
     // 잔디: 5주(월~일) × 7일, 이번 주가 맨 오른쪽
     const t = todayKey();
@@ -335,9 +316,8 @@
       : `${workedDays.length}일 운동했어요.\n잘하고 있어요, 계속 가봐요!`;
     $('month-summary').innerHTML = `운동 <b>${workedDays.length}</b>일 중 <b>${fullDays.length}</b>일 루틴 완료 (${Math.round(pct * 100)}%)`;
 
-    let best = 0, run = 0;
-    keys.forEach(k => { run = worked(k) ? run + 1 : 0; best = Math.max(best, run); });
-    $('month-streak').textContent = best;
+    const diffs = keys.map(k => peekDay(k)?.difficulty).filter(Boolean);
+    $('month-diff').textContent = diffs.length ? (diffs.reduce((a, b) => a + b, 0) / diffs.length).toFixed(1) : '-';
 
     lineChart($('rate-chart'), past.map(k => ({ label: String(Number(k.slice(8))), v: Math.round(ratio(k) * 100) })),
       { min: 0, max: 100, color: '#111' });
