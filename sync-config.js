@@ -9,4 +9,4 @@ window.SYNC_CONFIG = {
 
 /* 사이트에서 처음 연결하면 나오는 "잠긴 열쇠"를 여기 붙여넣어요.
    PIN 으로 잠겨 있어서 공개돼도 괜찮아요. 비어 있으면 기기마다 처음 연결을 해야 해요. */
-window.LOCKED_KEY = "";
+window.LOCKED_KEY = "eyJ2IjoxLCJuIjo2MDAwMDAsInMiOiJlLzFJYWVUWFZ6WVQvQ2ZjenQrb1V3PT0iLCJpIjoiQk5VdjJSWnpVVGtHcXNwUyIsImMiOiJld3VLL1A2Rk02MVhqL1M3ME9DTXM2cjdzN0hTN01qUlM3enB3YkxLMXFZbnBrY1pmZ3E4TE0yaXVhQnFKTFNjWkFFMk96VzNyS0R4SU1HQVNiUUdyMklianlRQzd2bHkzSWVTNlhJcnk0KzloeHplOCtIalJLN0ZNMkZ2L0VSSlRPeVNkaE5hQUUxdCtETXhmUT09In0=";
