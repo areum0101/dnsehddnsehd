@@ -369,5 +369,5 @@ label.avatar { display: block; cursor: pointer; }
 #key-box code { background: var(--gray); padding: 1px 5px; border-radius: 5px; }
 
 /* 홈 맨 위 작은 제목 (MY PROFILE) */
-.top-label { margin: 8px 0 0; font-size: var(--fs-section, 1.35rem); font-weight: var(--fw-title, 800); letter-spacing: -0.01em; }
+.top-label { margin: 8px 0 0; font-size: var(--fs-top-label, 3rem); font-weight: var(--fw-title, 800); line-height: 1.1; letter-spacing: -0.01em; }
 body.dark .top-label { color: var(--accent); }
