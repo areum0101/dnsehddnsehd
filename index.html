@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#2a9d8f">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="운동 기록">
+  <title>나만의 운동 사이트</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-tab="home">
+  <header class="topbar">
+    <h1 id="tab-title">🏠 Home <small>내 상태 &amp; 동기부여</small></h1>
+  </header>
+
+  <main>
+    <!-- ================= HOME ================= -->
+    <section id="home" class="tab active">
+      <div class="card profile">
+        <div class="avatar">👤</div>
+        <div class="grow">
+          <div class="nick">닉네임: <b id="nick"></b></div>
+          <div id="motto" class="muted"></div>
+        </div>
+        <button class="icon-btn" id="edit-profile" aria-label="프로필 수정">✏️</button>
+      </div>
+
+      <div class="card">
+        <h2>🔥 스트릭 / 배지</h2>
+        <p class="big">연속 출석: <b id="streak">0</b>일</p>
+        <div id="badges" class="badges"></div>
+      </div>
+
+      <div class="card">
+        <h2>🟩 잔디밭 트래킹 <small class="muted">최근 5주</small></h2>
+        <div id="grass" class="grass"></div>
+        <div class="grass-legend muted">
+          적음 <span class="g l0"></span><span class="g l1"></span><span class="g l2"></span><span class="g l3"></span><span class="g l4"></span> 많음
+        </div>
+        <p class="muted center">꾸준히 쌓는 노력의 흔적</p>
+      </div>
+
+      <div class="card">
+        <h2>⚖️ 몸무게 기록</h2>
+        <p>최근 몸무게: <b id="last-weight">-</b></p>
+        <form id="weight-form" class="row">
+          <input type="date" id="weight-date" required>
+          <input type="number" id="weight-kg" step="0.1" min="20" max="300" placeholder="kg" required>
+          <button type="submit">저장</button>
+        </form>
+        <h3 class="muted">최근 1주 추이</h3>
+        <div id="weight-chart" class="chart"></div>
+      </div>
+
+      <details class="card">
+        <summary>⚙️ 설정 / 백업</summary>
+        <p class="muted">기록은 이 폰(브라우저)에만 저장돼요. 폰을 바꾸거나 기록을 지우기 전에 백업해 두세요.</p>
+        <div class="row">
+          <button id="export-btn" type="button">백업 파일 저장</button>
+          <label class="file-btn">백업 불러오기<input type="file" id="import-file" accept="application/json" hidden></label>
+        </div>
+      </details>
+    </section>
+
+    <!-- ================= TODAY ================= -->
+    <section id="today" class="tab">
+      <div class="date-nav">
+        <button class="icon-btn" id="prev-day" aria-label="전날">◀</button>
+        <input type="date" id="today-date">
+        <button class="icon-btn" id="next-day" aria-label="다음날">▶</button>
+      </div>
+
+      <div class="card">
+        <h2>🏋️ 오늘 루틴 체크</h2>
+        <p class="muted">한 달 고정 루틴 (<span id="routine-month"></span>)</p>
+        <div id="routine-list" class="checks"></div>
+        <button type="button" class="link-btn" id="edit-routine">이번 달 루틴 수정</button>
+      </div>
+
+      <div class="card">
+        <h2>💪 힘든지수</h2>
+        <p class="big">힘든지수: <b id="diff-val">-</b> <span id="diff-label" class="muted"></span></p>
+        <input type="range" id="difficulty" min="1" max="10" step="1" value="5">
+        <div class="range-labels muted"><span>쉬움</span><span>매우 힘듦</span></div>
+      </div>
+
+      <div class="card">
+        <h2>💬 컨디션 한 줄</h2>
+        <input type="text" id="memo" maxlength="100" placeholder="예: 어깨 살짝 뻐근, 잠 잘 잤음">
+      </div>
+
+      <div class="card">
+        <div class="row between">
+          <h2>🍗 식단 기록</h2>
+          <span class="warn-tag" id="ban-tag"></span>
+        </div>
+        <p class="muted">오늘 먹은 음식</p>
+        <ul id="meal-list" class="meal-list"></ul>
+        <form id="meal-form" class="row">
+          <select id="meal-time">
+            <option>아침</option><option selected>점심</option><option>저녁</option><option>간식</option>
+          </select>
+          <input type="text" id="meal-food" placeholder="예: 닭가슴살 볶음밥" required>
+          <button type="submit">추가</button>
+        </form>
+        <p id="meal-warn" class="warn" hidden></p>
+      </div>
+      <p class="muted center small">입력하면 자동 저장돼요 ✅</p>
+    </section>
+
+    <!-- ================= MONTHLY ================= -->
+    <section id="monthly" class="tab">
+      <div class="date-nav">
+        <button class="icon-btn" id="prev-month" aria-label="이전 달">◀</button>
+        <b id="month-label"></b>
+        <button class="icon-btn" id="next-month" aria-label="다음 달">▶</button>
+      </div>
+
+      <div class="card summary">
+        <div id="donut"></div>
+        <div>
+          <h2>한 달 요약</h2>
+          <p id="month-summary"></p>
+          <p>최대 연속 스트릭: <b id="month-streak">0</b>일</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>📈 루틴 · 힘든지수 추이</h2>
+        <h3 class="muted">운동 수행률 (날짜별, %)</h3>
+        <div id="rate-chart" class="chart"></div>
+        <h3 class="muted">평균 힘든지수 (주차별)</h3>
+        <div id="diff-chart" class="chart"></div>
+      </div>
+
+      <div class="card">
+        <h2>📅 로그 요약</h2>
+        <h3>⚖️ 주간 몸무게 평균</h3>
+        <ul id="weight-weeks" class="log"></ul>
+        <h3>🍗 식단 로그</h3>
+        <ul id="meal-log" class="log"></ul>
+        <h3>📝 컨디션 메모 모음</h3>
+        <ul id="memo-log" class="log"></ul>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <button data-go="home" class="active"><span>🏠</span>홈</button>
+    <button data-go="today"><span>💪</span>오늘</button>
+    <button data-go="monthly"><span>📊</span>월간</button>
+  </nav>
+
+  <script src="app.js"></script>
+</body>
+</html>

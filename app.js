@@ -1,0 +1,352 @@
+/* 나만의 운동 사이트 — 모든 기록은 브라우저 localStorage 에 저장됩니다. */
+(() => {
+  'use strict';
+
+  const KEY = 'workout-log-v1';
+  const DEFAULT_ROUTINE = ['벤치프레스', '스쿼트', '데드리프트', '플랭크'];
+  const BADGES = [3, 5, 7, 14, 30, 50, 100];
+  const DIFF_LABELS = ['', '아주 쉬움', '쉬움', '가벼움', '할 만함', '보통', '조금 힘듦', '꽤 힘듦', '힘듦', '많이 힘듦', '매우 힘듦'];
+
+  // ---------- 저장소 ----------
+  const load = () => {
+    try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; }
+  };
+  let db = Object.assign({
+    profile: { nick: '찐따', motto: '오늘도 화이팅! 쓰레기몸 탈출 가즈아🔥' },
+    banned: ['야채'],
+    routines: {},
+    days: {},
+    weights: [],
+  }, load());
+  const save = () => localStorage.setItem(KEY, JSON.stringify(db));
+
+  // ---------- 날짜 도우미 (항상 내 폰의 현지 시간 기준) ----------
+  const pad = n => String(n).padStart(2, '0');
+  const keyOf = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  const monthOf = k => k.slice(0, 7);
+  const parse = k => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d); };
+  const addDays = (k, n) => { const d = parse(k); d.setDate(d.getDate() + n); return keyOf(d); };
+  const todayKey = () => keyOf(new Date());
+  const short = k => `${Number(k.slice(5, 7))}/${Number(k.slice(8))}`;
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  // ---------- 데이터 도우미 ----------
+  function routineFor(month) {
+    if (!db.routines[month]) {
+      // 이번 달 루틴이 없으면 가장 최근 달 루틴을 그대로 가져옴
+      const prev = Object.keys(db.routines).filter(m => m < month).sort().pop();
+      return prev ? db.routines[prev] : DEFAULT_ROUTINE;
+    }
+    return db.routines[month];
+  }
+  const day = k => db.days[k] || (db.days[k] = { checks: {}, difficulty: null, memo: '', meals: [] });
+  const peekDay = k => db.days[k];
+
+  function ratio(k) {
+    const d = peekDay(k);
+    if (!d) return 0;
+    const r = routineFor(monthOf(k));
+    if (!r.length) return 0;
+    return r.filter(name => d.checks[name]).length / r.length;
+  }
+  const worked = k => ratio(k) > 0;
+
+  function streakEndingAt(k) {
+    let n = 0;
+    while (worked(k)) { n++; k = addDays(k, -1); }
+    return n;
+  }
+  function currentStreak() {
+    const t = todayKey();
+    // 오늘 아직 안 했으면 어제까지의 연속 기록을 보여줌
+    return worked(t) ? streakEndingAt(t) : streakEndingAt(addDays(t, -1));
+  }
+  function bestStreakEver() {
+    let best = 0;
+    Object.keys(db.days).forEach(k => { if (worked(k) && !worked(addDays(k, -1))) best = Math.max(best, forwardRun(k)); });
+    return best;
+  }
+  function forwardRun(k) { let n = 0; while (worked(k)) { n++; k = addDays(k, 1); } return n; }
+
+  const bannedHit = text => db.banned.find(w => w && text.includes(w));
+
+  // ---------- 작은 SVG 차트 ----------
+  function lineChart(el, pts, { min, max, unit = '', color = 'currentColor', fill = true } = {}) {
+    const W = 320, H = 150, L = 34, R = 10, T = 14, B = 24;
+    const vals = pts.map(p => p.v).filter(v => v != null);
+    if (!vals.length) { el.innerHTML = '<p class="muted center small">아직 기록이 없어요</p>'; return; }
+    let lo = min ?? Math.min(...vals), hi = max ?? Math.max(...vals);
+    if (lo === hi) { lo -= 1; hi += 1; }
+    const x = i => L + (pts.length === 1 ? (W - L - R) / 2 : i * (W - L - R) / (pts.length - 1));
+    const y = v => T + (hi - v) * (H - T - B) / (hi - lo);
+    const known = pts.map((p, i) => ({ ...p, i })).filter(p => p.v != null);
+    const path = known.map((p, j) => `${j ? 'L' : 'M'}${x(p.i).toFixed(1)},${y(p.v).toFixed(1)}`).join('');
+    const area = known.length > 1
+      ? `<path d="${path}L${x(known.at(-1).i)},${H - B}L${x(known[0].i)},${H - B}Z" fill="${color}" opacity=".12"/>` : '';
+    const step = Math.max(1, Math.ceil(pts.length / 7));
+    const xl = pts.map((p, i) => (i % step === 0 || i === pts.length - 1)
+      ? `<text x="${x(i)}" y="${H - 6}" text-anchor="middle">${esc(p.label)}</text>` : '').join('');
+    const fmt = v => Number.isInteger(v) ? v : v.toFixed(1);
+    el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" font-size="10" fill="#7a8784">
+      <line x1="${L}" y1="${y(hi)}" x2="${W - R}" y2="${y(hi)}" stroke="#eee"/>
+      <line x1="${L}" y1="${y(lo)}" x2="${W - R}" y2="${y(lo)}" stroke="#ddd"/>
+      <text x="${L - 4}" y="${y(hi) + 3}" text-anchor="end">${fmt(hi)}${unit}</text>
+      <text x="${L - 4}" y="${y(lo) + 3}" text-anchor="end">${fmt(lo)}${unit}</text>
+      ${fill ? area : ''}
+      <path d="${path}" fill="none" stroke="${color}" stroke-width="2.2" stroke-linejoin="round"/>
+      ${known.map(p => `<circle cx="${x(p.i)}" cy="${y(p.v)}" r="3.2" fill="#fff" stroke="${color}" stroke-width="2"><title>${esc(p.label)}: ${fmt(p.v)}${unit}</title></circle>`).join('')}
+      ${xl}
+    </svg>`;
+  }
+
+  function donut(el, pct, color) {
+    const r = 30, c = 2 * Math.PI * r;
+    el.innerHTML = `<svg viewBox="0 0 80 80" width="80" height="80">
+      <circle cx="40" cy="40" r="${r}" fill="none" stroke="#e9e6f3" stroke-width="12"/>
+      <circle cx="40" cy="40" r="${r}" fill="none" stroke="${color}" stroke-width="12"
+        stroke-dasharray="${(c * pct).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 40 40)" stroke-linecap="round"/>
+      <text x="40" y="45" text-anchor="middle" font-size="15" font-weight="bold" fill="#22302e">${Math.round(pct * 100)}%</text>
+    </svg>`;
+  }
+
+  // ================= HOME =================
+  function renderHome() {
+    $('nick').textContent = db.profile.nick;
+    $('motto').textContent = db.profile.motto;
+
+    const s = currentStreak();
+    $('streak').textContent = s;
+    const best = Math.max(s, bestStreakEver());
+    $('badges').innerHTML = BADGES.map(n =>
+      `<span class="badge ${best >= n ? '' : 'locked'}">${best >= n ? '🏅' : '🔒'} ${n}일 연속</span>`).join('');
+
+    // 잔디: 5주(월~일) × 7일, 이번 주가 맨 오른쪽
+    const t = todayKey();
+    const dow = (parse(t).getDay() + 6) % 7; // 월=0
+    const start = addDays(t, -dow - 7 * 4);
+    const names = ['월', '화', '수', '목', '금', '토', '일'];
+    let html = '';
+    for (let r = 0; r < 7; r++) {
+      html += `<span class="wd">${r % 2 === 0 ? names[r] : ''}</span>`;
+      for (let w = 0; w < 5; w++) {
+        const k = addDays(start, w * 7 + r);
+        if (k > t) { html += '<span class="g future"></span>'; continue; }
+        const q = ratio(k);
+        const lvl = q === 0 ? 0 : q <= .25 ? 1 : q <= .5 ? 2 : q < 1 ? 3 : 4;
+        html += `<span class="g l${lvl} ${k === t ? 'today' : ''}" title="${short(k)} · ${Math.round(q * 100)}%"></span>`;
+      }
+    }
+    $('grass').innerHTML = html;
+
+    // 몸무게
+    const ws = [...db.weights].sort((a, b) => a.date.localeCompare(b.date));
+    const last = ws.at(-1);
+    $('last-weight').textContent = last ? `${last.kg}kg (${short(last.date)})` : '-';
+    const pts = [];
+    for (let i = 6; i >= 0; i--) {
+      const k = addDays(t, -i);
+      const w = ws.find(x => x.date === k);
+      pts.push({ label: short(k), v: w ? w.kg : null });
+    }
+    lineChart($('weight-chart'), pts, { unit: '', color: '#2a9d8f' });
+  }
+
+  $('weight-date').value = todayKey();
+  $('weight-form').addEventListener('submit', e => {
+    e.preventDefault();
+    const date = $('weight-date').value, kg = Number($('weight-kg').value);
+    if (!date || !kg) return;
+    db.weights = db.weights.filter(w => w.date !== date);
+    db.weights.push({ date, kg });
+    save(); $('weight-kg').value = ''; renderHome();
+  });
+
+  $('edit-profile').addEventListener('click', () => {
+    const nick = prompt('닉네임', db.profile.nick);
+    if (nick === null) return;
+    const motto = prompt('한 줄 다짐', db.profile.motto);
+    db.profile.nick = nick.trim() || db.profile.nick;
+    if (motto !== null) db.profile.motto = motto.trim();
+    save(); renderHome();
+  });
+
+  $('export-btn').addEventListener('click', () => {
+    const blob = new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `운동기록-백업-${todayKey()}.json`;
+    a.click();
+    URL.revokeObjectURL(a.href);
+  });
+  $('import-file').addEventListener('change', async e => {
+    const f = e.target.files[0];
+    if (!f) return;
+    try {
+      const data = JSON.parse(await f.text());
+      if (!data.days) throw new Error();
+      if (!confirm('지금 기록을 백업 파일 내용으로 바꿀까요?')) return;
+      db = Object.assign(db, data); save(); renderAll();
+      alert('불러왔어요!');
+    } catch { alert('백업 파일이 아닌 것 같아요.'); }
+    e.target.value = '';
+  });
+
+  // ================= TODAY =================
+  let cur = todayKey();
+
+  function renderToday() {
+    $('today-date').value = cur;
+    const m = monthOf(cur);
+    $('routine-month').textContent = `${Number(m.slice(5))}월`;
+    const r = routineFor(m);
+    const d = peekDay(cur) || { checks: {}, difficulty: null, memo: '', meals: [] };
+
+    $('routine-list').innerHTML = r.map((name, i) => `
+      <label class="check ${d.checks[name] ? 'done' : ''}">
+        <input type="checkbox" data-name="${esc(name)}" ${d.checks[name] ? 'checked' : ''}>
+        <span>${esc(name)}</span>
+      </label>`).join('') || '<p class="muted">루틴이 비어 있어요. 아래에서 추가해 주세요.</p>';
+
+    $('difficulty').value = d.difficulty ?? 5;
+    $('diff-val').textContent = d.difficulty ?? '-';
+    $('diff-label').textContent = d.difficulty ? `(${DIFF_LABELS[d.difficulty]})` : '(슬라이더를 움직여 주세요)';
+    $('memo').value = d.memo || '';
+
+    $('ban-tag').textContent = `🔔 ${db.banned.join(', ')} 언급 금지`;
+    $('ban-tag').hidden = !db.banned.length;
+    $('meal-list').innerHTML = d.meals.map((meal, i) => `
+      <li class="${bannedHit(meal.food) ? 'bad' : ''}">
+        <span><b>${esc(meal.time)}</b> - ${esc(meal.food)}</span>
+        <button type="button" data-del="${i}" aria-label="삭제">✕</button>
+      </li>`).join('') || '<li class="muted">아직 기록이 없어요</li>';
+    const hits = d.meals.map(x => bannedHit(x.food)).filter(Boolean);
+    $('meal-warn').hidden = !hits.length;
+    $('meal-warn').textContent = hits.length ? `🚨 "${hits[0]}" 언급 금지! 다시 생각해 봐요.` : '';
+  }
+
+  $('routine-list').addEventListener('change', e => {
+    const name = e.target.dataset.name;
+    if (!name) return;
+    day(cur).checks[name] = e.target.checked;
+    save(); renderToday();
+  });
+  $('difficulty').addEventListener('input', e => {
+    day(cur).difficulty = Number(e.target.value);
+    save();
+    $('diff-val').textContent = e.target.value;
+    $('diff-label').textContent = `(${DIFF_LABELS[e.target.value]})`;
+  });
+  $('memo').addEventListener('input', e => { day(cur).memo = e.target.value; save(); });
+
+  $('meal-form').addEventListener('submit', e => {
+    e.preventDefault();
+    const food = $('meal-food').value.trim();
+    if (!food) return;
+    day(cur).meals.push({ time: $('meal-time').value, food });
+    save(); $('meal-food').value = ''; renderToday();
+  });
+  $('meal-list').addEventListener('click', e => {
+    const i = e.target.dataset.del;
+    if (i === undefined) return;
+    day(cur).meals.splice(Number(i), 1);
+    save(); renderToday();
+  });
+
+  $('edit-routine').addEventListener('click', () => {
+    const m = monthOf(cur);
+    const txt = prompt(`${Number(m.slice(5))}월 고정 루틴을 쉼표(,)로 구분해서 적어 주세요`, routineFor(m).join(', '));
+    if (txt === null) return;
+    db.routines[m] = txt.split(',').map(s => s.trim()).filter(Boolean);
+    save(); renderToday();
+  });
+
+  $('today-date').addEventListener('change', e => { if (e.target.value) { cur = e.target.value; renderToday(); } });
+  $('prev-day').addEventListener('click', () => { cur = addDays(cur, -1); renderToday(); });
+  $('next-day').addEventListener('click', () => { cur = addDays(cur, 1); renderToday(); });
+
+  // ================= MONTHLY =================
+  let curMonth = monthOf(todayKey());
+
+  function renderMonthly() {
+    const [y, mo] = curMonth.split('-').map(Number);
+    $('month-label').textContent = `${y}년 ${mo}월`;
+    const last = new Date(y, mo, 0).getDate();
+    const t = todayKey();
+    const keys = [];
+    for (let i = 1; i <= last; i++) keys.push(`${curMonth}-${pad(i)}`);
+    const past = keys.filter(k => k <= t);
+
+    const workedDays = past.filter(worked);
+    const fullDays = past.filter(k => ratio(k) === 1);
+    const pct = workedDays.length ? fullDays.length / workedDays.length : 0;
+    donut($('donut'), pct, '#7b5fc4');
+    $('month-summary').innerHTML = `운동 <b>${workedDays.length}</b>일 중 <b>${fullDays.length}</b>일 루틴 완료 (${Math.round(pct * 100)}%)`;
+
+    let best = 0, run = 0;
+    keys.forEach(k => { run = worked(k) ? run + 1 : 0; best = Math.max(best, run); });
+    $('month-streak').textContent = best;
+
+    lineChart($('rate-chart'), past.map(k => ({ label: String(Number(k.slice(8))), v: Math.round(ratio(k) * 100) })),
+      { min: 0, max: 100, color: '#7b5fc4' });
+
+    // 주차: 1~7일 = 1주차, 8~14일 = 2주차 ...
+    const weeks = [];
+    keys.forEach(k => {
+      const w = Math.floor((Number(k.slice(8)) - 1) / 7);
+      (weeks[w] ||= { diffs: [], kgs: [] });
+      const d = peekDay(k);
+      if (d && d.difficulty) weeks[w].diffs.push(d.difficulty);
+      const kg = db.weights.find(x => x.date === k);
+      if (kg) weeks[w].kgs.push(kg.kg);
+    });
+    const avg = a => a.length ? a.reduce((s, v) => s + v, 0) / a.length : null;
+    lineChart($('diff-chart'), weeks.map((w, i) => ({ label: `${i + 1}주`, v: avg(w.diffs) })),
+      { min: 1, max: 10, color: '#7b5fc4', fill: false });
+
+    const wl = weeks.map((w, i) => w.kgs.length ? `<li>${i + 1}주차: <b>${avg(w.kgs).toFixed(1)}kg</b></li>` : '').join('');
+    $('weight-weeks').innerHTML = wl || '<li class="muted">기록 없음</li>';
+
+    const meals = keys.flatMap(k => (peekDay(k)?.meals || []).map(m => `<li class="${bannedHit(m.food) ? 'warn' : ''}">${short(k)} ${esc(m.time)} - ${esc(m.food)}</li>`));
+    $('meal-log').innerHTML = meals.join('') || '<li class="muted">기록 없음</li>';
+
+    const memos = keys.filter(k => peekDay(k)?.memo).map(k => `<li>${short(k)} ${esc(db.days[k].memo)}</li>`);
+    $('memo-log').innerHTML = memos.join('') || '<li class="muted">기록 없음</li>';
+  }
+
+  const shiftMonth = n => {
+    const [y, m] = curMonth.split('-').map(Number);
+    const d = new Date(y, m - 1 + n, 1);
+    curMonth = `${d.getFullYear()}-${pad(d.getMonth() + 1)}`;
+    renderMonthly();
+  };
+  $('prev-month').addEventListener('click', () => shiftMonth(-1));
+  $('next-month').addEventListener('click', () => shiftMonth(1));
+
+  // ================= 탭 이동 =================
+  const TITLES = {
+    home: '🏠 Home <small>내 상태 &amp; 동기부여</small>',
+    today: '💪 Today <small>오늘 기록 쌓기</small>',
+    monthly: '📊 Monthly <small>한 달 월별 리포트</small>',
+  };
+  const COLORS = { home: '#2a9d8f', today: '#f08a3e', monthly: '#7b5fc4' };
+
+  function go(tab) {
+    if (!TITLES[tab]) tab = 'home';
+    document.body.dataset.tab = tab;
+    document.querySelectorAll('.tab').forEach(s => s.classList.toggle('active', s.id === tab));
+    document.querySelectorAll('.bottom-nav button').forEach(b => b.classList.toggle('active', b.dataset.go === tab));
+    $('tab-title').innerHTML = TITLES[tab];
+    document.querySelector('meta[name=theme-color]').content = COLORS[tab];
+    if (tab === 'home') renderHome();
+    if (tab === 'today') renderToday();
+    if (tab === 'monthly') renderMonthly();
+    if (location.hash !== '#' + tab) history.replaceState(null, '', '#' + tab);
+    window.scrollTo(0, 0);
+  }
+  document.querySelectorAll('.bottom-nav button').forEach(b => b.addEventListener('click', () => go(b.dataset.go)));
+
+  function renderAll() { renderHome(); renderToday(); renderMonthly(); }
+  renderAll();
+  go(location.hash.slice(1) || 'home');
+})();
