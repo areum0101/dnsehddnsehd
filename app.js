@@ -21,7 +21,7 @@
     try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; }
   };
   let db = Object.assign({
-    profile: { nick: '찐따', motto: '오늘도 화이팅! 쓰레기몸 탈출 가즈아🔥' },
+    profile: { nick: '찐따', motto: '오늘도 화이팅! 쓰레기몸 탈출 가즈아' },
     banned: ['야채'],
     routines: {},
     days: {},
@@ -97,7 +97,7 @@
     const xl = pts.map((p, i) => (i % step === 0 || i === pts.length - 1)
       ? `<text x="${x(i)}" y="${H - 6}" text-anchor="middle">${esc(p.label)}</text>` : '').join('');
     const fmt = v => Number.isInteger(v) ? v : v.toFixed(1);
-    el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" font-size="10" fill="#7a8784">
+    el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" font-size="10" fill="#888">
       <line x1="${L}" y1="${y(hi)}" x2="${W - R}" y2="${y(hi)}" stroke="#eee"/>
       <line x1="${L}" y1="${y(lo)}" x2="${W - R}" y2="${y(lo)}" stroke="#ddd"/>
       <text x="${L - 4}" y="${y(hi) + 3}" text-anchor="end">${fmt(hi)}${unit}</text>
@@ -112,10 +112,10 @@
   function donut(el, pct, color) {
     const r = 30, c = 2 * Math.PI * r;
     el.innerHTML = `<svg viewBox="0 0 80 80" width="80" height="80">
-      <circle cx="40" cy="40" r="${r}" fill="none" stroke="#e9e6f3" stroke-width="12"/>
+      <circle cx="40" cy="40" r="${r}" fill="none" stroke="#e5e5e5" stroke-width="12"/>
       <circle cx="40" cy="40" r="${r}" fill="none" stroke="${color}" stroke-width="12"
         stroke-dasharray="${(c * pct).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 40 40)" stroke-linecap="round"/>
-      <text x="40" y="45" text-anchor="middle" font-size="15" font-weight="bold" fill="#22302e">${Math.round(pct * 100)}%</text>
+      <text x="40" y="45" text-anchor="middle" font-size="15" font-weight="bold" fill="#111">${Math.round(pct * 100)}%</text>
     </svg>`;
   }
 
@@ -123,12 +123,13 @@
   function renderHome() {
     $('nick').textContent = db.profile.nick;
     $('motto').textContent = db.profile.motto;
+    $('avatar').textContent = (db.profile.nick || '?').slice(0, 1);
 
     const s = currentStreak();
     $('streak').textContent = s;
     const best = Math.max(s, bestStreakEver());
     $('badges').innerHTML = BADGES.map(n =>
-      `<span class="badge ${best >= n ? '' : 'locked'}">${best >= n ? '🏅' : '🔒'} ${n}일 연속</span>`).join('');
+      `<span class="badge ${best >= n ? '' : 'locked'}">${best >= n ? '★' : '☆'} ${n}일 연속</span>`).join('');
 
     // 잔디: 5주(월~일) × 7일, 이번 주가 맨 오른쪽
     const t = todayKey();
@@ -158,7 +159,7 @@
       const w = ws.find(x => x.date === k);
       pts.push({ label: short(k), v: w ? w.kg : null });
     }
-    lineChart($('weight-chart'), pts, { unit: '', color: '#2a9d8f' });
+    lineChart($('weight-chart'), pts, { unit: '', color: '#111' });
   }
 
   $('weight-date').value = todayKey();
@@ -222,7 +223,7 @@
     $('diff-label').textContent = d.difficulty ? `(${DIFF_LABELS[d.difficulty]})` : '(슬라이더를 움직여 주세요)';
     $('memo').value = d.memo || '';
 
-    $('ban-tag').textContent = `🔔 ${db.banned.join(', ')} 언급 금지`;
+    $('ban-tag').textContent = `${db.banned.join(', ')} 언급 금지`;
     $('ban-tag').hidden = !db.banned.length;
     $('meal-list').innerHTML = d.meals.map((meal, i) => `
       <li class="${bannedHit(meal.food) ? 'bad' : ''}">
@@ -231,7 +232,7 @@
       </li>`).join('') || '<li class="muted">아직 기록이 없어요</li>';
     const hits = d.meals.map(x => bannedHit(x.food)).filter(Boolean);
     $('meal-warn').hidden = !hits.length;
-    $('meal-warn').textContent = hits.length ? `🚨 "${hits[0]}" 언급 금지! 다시 생각해 봐요.` : '';
+    $('meal-warn').textContent = hits.length ? `"${hits[0]}" 언급 금지! 다시 생각해 봐요.` : '';
   }
 
   $('routine-list').addEventListener('change', e => {
@@ -289,7 +290,7 @@
     const workedDays = past.filter(worked);
     const fullDays = past.filter(k => ratio(k) === 1);
     const pct = workedDays.length ? fullDays.length / workedDays.length : 0;
-    donut($('donut'), pct, '#7b5fc4');
+    donut($('donut'), pct, '#111');
     $('month-summary').innerHTML = `운동 <b>${workedDays.length}</b>일 중 <b>${fullDays.length}</b>일 루틴 완료 (${Math.round(pct * 100)}%)`;
 
     let best = 0, run = 0;
@@ -297,7 +298,7 @@
     $('month-streak').textContent = best;
 
     lineChart($('rate-chart'), past.map(k => ({ label: String(Number(k.slice(8))), v: Math.round(ratio(k) * 100) })),
-      { min: 0, max: 100, color: '#7b5fc4' });
+      { min: 0, max: 100, color: '#111' });
 
     // 주차: 1~7일 = 1주차, 8~14일 = 2주차 ...
     const weeks = [];
@@ -311,7 +312,7 @@
     });
     const avg = a => a.length ? a.reduce((s, v) => s + v, 0) / a.length : null;
     lineChart($('diff-chart'), weeks.map((w, i) => ({ label: `${i + 1}주`, v: avg(w.diffs) })),
-      { min: 1, max: 10, color: '#7b5fc4', fill: false });
+      { min: 1, max: 10, color: '#111', fill: false });
 
     const wl = weeks.map((w, i) => w.kgs.length ? `<li>${i + 1}주차: <b>${avg(w.kgs).toFixed(1)}kg</b></li>` : '').join('');
     $('weight-weeks').innerHTML = wl || '<li class="muted">기록 없음</li>';
@@ -334,11 +335,11 @@
 
   // ================= 탭 이동 =================
   const TITLES = {
-    home: '🏠 Home <small>내 상태 &amp; 동기부여</small>',
-    today: '💪 Today <small>오늘 기록 쌓기</small>',
-    monthly: '📊 Monthly <small>한 달 월별 리포트</small>',
+    home: 'Home <small>내 상태 &amp; 동기부여</small>',
+    today: 'Today <small>오늘 기록 쌓기</small>',
+    monthly: 'Monthly <small>한 달 월별 리포트</small>',
   };
-  const COLORS = { home: '#2a9d8f', today: '#f08a3e', monthly: '#7b5fc4' };
+  const COLORS = { home: '#000000', today: '#000000', monthly: '#000000' };
 
   function go(tab) {
     if (!TITLES[tab]) tab = 'home';
