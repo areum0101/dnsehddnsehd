@@ -367,3 +367,7 @@ label.avatar { display: block; cursor: pointer; }
 #setup-form .pill-input { margin-bottom: 8px; }
 .key-text { width: 100%; height: 80px; border: 0; border-radius: 14px; background: var(--gray); color: var(--black); padding: 12px; font-size: 12px; font-family: monospace; word-break: break-all; margin: 6px 0 8px; resize: none; }
 #key-box code { background: var(--gray); padding: 1px 5px; border-radius: 5px; }
+
+/* 홈 맨 위 작은 제목 (MY PROFILE) */
+.top-label { margin: 8px 0 0; font-size: var(--fs-section, 1.35rem); font-weight: var(--fw-title, 800); letter-spacing: -0.01em; }
+body.dark .top-label { color: var(--accent); }
