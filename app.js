@@ -21,7 +21,7 @@
     try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; }
   };
   let db = Object.assign({
-    profile: { nick: '찐따', motto: '오늘도 화이팅! 쓰레기몸 탈출 가즈아' },
+    profile: { nick: '찐따', motto: '오늘도 화이팅!\n쓰레기몸 탈출 가즈아' },
     banned: ['야채'],
     routines: {},
     days: {},
@@ -112,22 +112,31 @@
   function donut(el, pct, color) {
     const r = 30, c = 2 * Math.PI * r;
     el.innerHTML = `<svg viewBox="0 0 80 80" width="80" height="80">
-      <circle cx="40" cy="40" r="${r}" fill="none" stroke="#e5e5e5" stroke-width="12"/>
+      <circle cx="40" cy="40" r="${r}" fill="none" stroke="#3a3a3a" stroke-width="12"/>
       <circle cx="40" cy="40" r="${r}" fill="none" stroke="${color}" stroke-width="12"
         stroke-dasharray="${(c * pct).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 40 40)" stroke-linecap="round"/>
-      <text x="40" y="45" text-anchor="middle" font-size="15" font-weight="bold" fill="#111">${Math.round(pct * 100)}%</text>
+      <text x="40" y="45" text-anchor="middle" font-size="15" font-weight="bold" fill="#fff">${Math.round(pct * 100)}%</text>
     </svg>`;
   }
 
   // ================= HOME =================
   function renderHome() {
     $('nick').textContent = db.profile.nick;
-    $('motto').textContent = db.profile.motto;
+    $('motto').textContent = db.profile.motto || '반가워요!\n앞으로 같이 운동해요';
+    if (document.activeElement !== $('motto-input')) $('motto-input').value = '';
     $('avatar').textContent = (db.profile.nick || '?').slice(0, 1);
+    const th = todayKey();
+    $('month-days').textContent = Object.keys(db.days).filter(k => monthOf(k) === monthOf(th) && k <= th && worked(k)).length;
+
+    // My Log: 가장 최근 컨디션 메모
+    const lastMemo = Object.keys(db.days).filter(k => db.days[k].memo).sort().pop();
+    $('mylog-text').textContent = lastMemo ? db.days[lastMemo].memo : '투데이에 최근 기록된 내용이 여기에 표시돼요';
+    $('mylog-sub').textContent = lastMemo ? `${short(lastMemo)} 컨디션 한 줄` : '오늘의 컨디션을 남겨보세요';
 
     const s = currentStreak();
     $('streak').textContent = s;
     const best = Math.max(s, bestStreakEver());
+    $('best-streak').textContent = best;
     $('badges').innerHTML = BADGES.map(n =>
       `<span class="badge ${best >= n ? '' : 'locked'}">${best >= n ? '★' : '☆'} ${n}일 연속</span>`).join('');
 
@@ -152,14 +161,15 @@
     // 몸무게
     const ws = [...db.weights].sort((a, b) => a.date.localeCompare(b.date));
     const last = ws.at(-1);
-    $('last-weight').textContent = last ? `${last.kg}kg (${short(last.date)})` : '-';
+    $('last-weight').textContent = last ? `${last.kg}kg` : '기록 필요';
+    $('last-weight-date').textContent = last ? short(last.date) : '-';
     const pts = [];
     for (let i = 6; i >= 0; i--) {
       const k = addDays(t, -i);
       const w = ws.find(x => x.date === k);
       pts.push({ label: short(k), v: w ? w.kg : null });
     }
-    lineChart($('weight-chart'), pts, { unit: '', color: '#111' });
+    lineChart($('weight-chart'), pts, { unit: '', color: '#111', fill: false });
   }
 
   $('weight-date').value = todayKey();
@@ -175,11 +185,17 @@
   $('edit-profile').addEventListener('click', () => {
     const nick = prompt('닉네임', db.profile.nick);
     if (nick === null) return;
-    const motto = prompt('한 줄 다짐', db.profile.motto);
     db.profile.nick = nick.trim() || db.profile.nick;
-    if (motto !== null) db.profile.motto = motto.trim();
     save(); renderHome();
   });
+  $('motto-input').addEventListener('keydown', e => {
+    if (e.key !== 'Enter' || e.isComposing) return;
+    const v = e.target.value.trim();
+    if (!v) return;
+    db.profile.motto = v; save(); e.target.value = ''; e.target.blur(); renderHome();
+  });
+  $('go-settings').addEventListener('click', () => $('settings').scrollIntoView({ behavior: 'smooth' }));
+  $('my-log').addEventListener('click', () => go('today'));
 
   $('export-btn').addEventListener('click', () => {
     const blob = new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' });
@@ -207,6 +223,8 @@
 
   function renderToday() {
     $('today-date').value = cur;
+    const cd = parse(cur);
+    $('today-label').textContent = `${cd.getFullYear()}년 ${cd.getMonth() + 1}월 ${cd.getDate()}일`;
     const m = monthOf(cur);
     $('routine-month').textContent = `${Number(m.slice(5))}월`;
     const r = routineFor(m);
@@ -216,11 +234,11 @@
       <label class="check ${d.checks[name] ? 'done' : ''}">
         <input type="checkbox" data-name="${esc(name)}" ${d.checks[name] ? 'checked' : ''}>
         <span>${esc(name)}</span>
-      </label>`).join('') || '<p class="muted">루틴이 비어 있어요. 아래에서 추가해 주세요.</p>';
+      </label>`).join('') || '<p class="empty">기록 없음 · 아래 버튼으로 루틴을 담아주세요</p>';
 
     $('difficulty').value = d.difficulty ?? 5;
     $('diff-val').textContent = d.difficulty ?? '-';
-    $('diff-label').textContent = d.difficulty ? `(${DIFF_LABELS[d.difficulty]})` : '(슬라이더를 움직여 주세요)';
+    $('diff-label').textContent = d.difficulty ? DIFF_LABELS[d.difficulty] : '슬라이더를 움직여 주세요';
     $('memo').value = d.memo || '';
 
     $('ban-tag').textContent = `${db.banned.join(', ')} 언급 금지`;
@@ -229,7 +247,7 @@
       <li class="${bannedHit(meal.food) ? 'bad' : ''}">
         <span><b>${esc(meal.time)}</b> - ${esc(meal.food)}</span>
         <button type="button" data-del="${i}" aria-label="삭제">✕</button>
-      </li>`).join('') || '<li class="muted">아직 기록이 없어요</li>';
+      </li>`).join('') || '<li class="empty">기록 없음</li>';
     const hits = d.meals.map(x => bannedHit(x.food)).filter(Boolean);
     $('meal-warn').hidden = !hits.length;
     $('meal-warn').textContent = hits.length ? `"${hits[0]}" 언급 금지! 다시 생각해 봐요.` : '';
@@ -245,7 +263,7 @@
     day(cur).difficulty = Number(e.target.value);
     save();
     $('diff-val').textContent = e.target.value;
-    $('diff-label').textContent = `(${DIFF_LABELS[e.target.value]})`;
+    $('diff-label').textContent = DIFF_LABELS[e.target.value];
   });
   $('memo').addEventListener('input', e => { day(cur).memo = e.target.value; save(); });
 
@@ -271,6 +289,7 @@
     save(); renderToday();
   });
 
+  $('today-date').addEventListener('click', e => { try { e.target.showPicker(); } catch {} });
   $('today-date').addEventListener('change', e => { if (e.target.value) { cur = e.target.value; renderToday(); } });
   $('prev-day').addEventListener('click', () => { cur = addDays(cur, -1); renderToday(); });
   $('next-day').addEventListener('click', () => { cur = addDays(cur, 1); renderToday(); });
@@ -287,10 +306,27 @@
     for (let i = 1; i <= last; i++) keys.push(`${curMonth}-${pad(i)}`);
     const past = keys.filter(k => k <= t);
 
+    // 캘린더
+    const first = new Date(y, mo - 1, 1).getDay(); // 일=0
+    let cal = ['일', '월', '화', '수', '목', '금', '토'].map(w => `<span class="wk">${w}</span>`).join('');
+    cal += '<span></span>'.repeat(first);
+    cal += keys.map(k => {
+      const q = ratio(k);
+      const cls = [k === t ? 'today' : '', k > t ? 'future' : '', q === 1 ? 'full' : q > 0 ? 'part' : ''].join(' ');
+      return `<button type="button" class="cal-day ${cls}" data-day="${k}"><span class="n">${Number(k.slice(8))}</span></button>`;
+    }).join('');
+    $('cal-grid').innerHTML = cal;
+
     const workedDays = past.filter(worked);
     const fullDays = past.filter(k => ratio(k) === 1);
     const pct = workedDays.length ? fullDays.length / workedDays.length : 0;
-    donut($('donut'), pct, '#111');
+    donut($('donut'), pct, '#fff');
+    $('month-title').textContent = `${mo}월 운동 결산`;
+    const isThis = curMonth === monthOf(t);
+    $('cal-msg').textContent = !past.length ? '아직 오지 않은 달이에요.\n미리 각오를 다져봐요.'
+      : !workedDays.length ? (isThis ? '새 출발이에요.\n오늘 한 번으로 첫 칸을 채워봐요.' : '이 달은 기록이 없어요.')
+      : isThis && !worked(t) ? `이번 달 ${workedDays.length}일 운동했어요.\n오늘 칸도 채워볼까요?`
+      : `${workedDays.length}일 운동했어요.\n잘하고 있어요, 계속 가봐요!`;
     $('month-summary').innerHTML = `운동 <b>${workedDays.length}</b>일 중 <b>${fullDays.length}</b>일 루틴 완료 (${Math.round(pct * 100)}%)`;
 
     let best = 0, run = 0;
@@ -330,24 +366,22 @@
     curMonth = `${d.getFullYear()}-${pad(d.getMonth() + 1)}`;
     renderMonthly();
   };
+  $('cal-grid').addEventListener('click', e => {
+    const b = e.target.closest('[data-day]');
+    if (!b) return;
+    cur = b.dataset.day; go('today');
+  });
   $('prev-month').addEventListener('click', () => shiftMonth(-1));
   $('next-month').addEventListener('click', () => shiftMonth(1));
 
   // ================= 탭 이동 =================
-  const TITLES = {
-    home: 'Home <small>내 상태 &amp; 동기부여</small>',
-    today: 'Today <small>오늘 기록 쌓기</small>',
-    monthly: 'Monthly <small>한 달 월별 리포트</small>',
-  };
-  const COLORS = { home: '#000000', today: '#000000', monthly: '#000000' };
+  const TITLES = { home: 1, today: 1, monthly: 1 };
 
   function go(tab) {
     if (!TITLES[tab]) tab = 'home';
     document.body.dataset.tab = tab;
     document.querySelectorAll('.tab').forEach(s => s.classList.toggle('active', s.id === tab));
     document.querySelectorAll('.bottom-nav button').forEach(b => b.classList.toggle('active', b.dataset.go === tab));
-    $('tab-title').innerHTML = TITLES[tab];
-    document.querySelector('meta[name=theme-color]').content = COLORS[tab];
     if (tab === 'home') renderHome();
     if (tab === 'today') renderToday();
     if (tab === 'monthly') renderMonthly();
