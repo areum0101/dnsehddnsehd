@@ -21,7 +21,7 @@
     try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; }
   };
   let db = Object.assign({
-    profile: { nick: '찐따', motto: '오늘도 화이팅!\n쓰레기몸 탈출 가즈아' },
+    profile: { nick: '아름', motto: '오늘도 화이팅!\n쓰레기몸 탈출 가즈아' },
     banned: ['야채'],
     routines: {},
     days: {},
