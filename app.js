@@ -201,6 +201,16 @@
   const closeSheet = () => { sheet.classList.remove('open'); document.body.style.overflow = ''; setTimeout(() => { sheet.hidden = true; }, 200); };
   $('go-settings').addEventListener('click', openSheet);
 
+  // 몸무게 까꿍: 평소엔 흐리게 가려두고, 누르면 15초 동안 보여줌 (다시 누르면 바로 가림)
+  let peekTimer;
+  document.addEventListener('click', e => {
+    if (!e.target.closest('.peek, .peek-card')) return;
+    const show = !document.body.classList.contains('weight-shown');
+    document.body.classList.toggle('weight-shown', show);
+    clearTimeout(peekTimer);
+    if (show) peekTimer = setTimeout(() => document.body.classList.remove('weight-shown'), 15000);
+  });
+
   // 프로필 사진: 사진 누르면 앨범에서 골라서 바꾸기 (작게 줄여서 이 기기에 저장)
   $('photo-input').addEventListener('change', async e => {
     const f = e.target.files[0];

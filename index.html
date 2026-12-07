@@ -66,7 +66,7 @@
           </dl>
           <hr class="dashed">
           <dl>
-            <dt>체중</dt><dd><b id="last-weight">-</b></dd>
+            <dt>체중</dt><dd><span class="peek"><b id="last-weight">-</b></span></dd>
             <dt>기록일</dt><dd><b id="last-weight-date">-</b></dd>
           </dl>
         </div>
@@ -99,8 +99,9 @@
 
       <h2 class="sec-title">MY WEIGHT</h2>
       <p class="muted small sec-sub">최근 1주 추이</p>
-      <div class="gray-card">
-        <div id="weight-chart" class="chart"></div>
+      <div class="gray-card peek-card">
+        <div id="weight-chart" class="chart peek"></div>
+        <span class="peek-hint">🙈 까꿍! 눌러서 보기</span>
       </div>
       <form id="weight-form" class="input-row">
         <input type="date" id="weight-date">
@@ -194,7 +195,7 @@
       <h2 class="sec-title">로그 요약</h2>
       <div class="gray-card titled">
         <h3 class="card-title">주간 몸무게 평균</h3>
-        <ul id="weight-weeks" class="log"></ul>
+        <div class="peek-card"><ul id="weight-weeks" class="log peek"></ul><span class="peek-hint">🙈 까꿍! 눌러서 보기</span></div>
       </div>
       <div class="gray-card titled">
         <h3 class="card-title">식단 로그</h3>

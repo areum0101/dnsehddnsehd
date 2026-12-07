@@ -152,7 +152,7 @@ function buildWidget(db, family) {
   text(row, String(weekN), 40, TEXT, "heavy"); row.addSpacer(3); text(row, "일 운동", 14, MUTED, "bold");
   left.addSpacer(6);
   text(left, `이번 달 ${monthN}일`, 12, TEXT, "bold");
-  if (w8) text(left, `체중 ${w8.kg}kg`, 12, MUTED);
+  // 체중은 홈 화면에 그대로 보이니까 위젯엔 안 보여줘요
   left.addSpacer(4);
   const badge = left.addStack();
   badge.backgroundColor = todayDone ? PINK : CARD;

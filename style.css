@@ -371,3 +371,16 @@ label.avatar { display: block; cursor: pointer; }
 /* 홈 맨 위 작은 제목 (MY PROFILE) */
 .top-label { margin: 8px 0 var(--gap-top-label, 0px); font-size: var(--fs-top-label, 3rem); font-weight: var(--fw-title, 800); line-height: 1.1; letter-spacing: -0.01em; }
 body.dark .top-label { color: var(--accent); }
+
+/* 몸무게 까꿍 (가려두고 누르면 보이기) */
+.peek { filter: blur(7px); cursor: pointer; transition: filter .25s; user-select: none; display: inline-block; }
+.chart.peek, .log.peek { display: block; }
+body.weight-shown .peek { filter: none; }
+.peek-card { position: relative; cursor: pointer; }
+.peek-hint {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  background: var(--accent, #ffe5ec); color: #111; font-weight: 800; font-size: 13px;
+  padding: 7px 14px; border-radius: 999px; white-space: nowrap; pointer-events: none;
+  transition: opacity .2s;
+}
+body.weight-shown .peek-hint { opacity: 0; }
