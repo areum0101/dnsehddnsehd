@@ -134,13 +134,18 @@ function buildWidget(db, family) {
   w.refreshAfterDate = new Date(Date.now() + 30 * 60 * 1000);   // 30분마다 새로고침
 
   if (family === "small") {
-    const top = w.addStack(); top.centerAlignContent();
-    text(top, "★ THIS WEEK", 10, PINK, "bold");
-    w.addSpacer(2);
+    // 정사각형: 이번 주 / 이번 달 / 오늘 완료 여부만
+    text(w, "★ THIS WEEK", 11, PINK, "bold");
     const row = w.addStack(); row.bottomAlignContent();
-    text(row, String(weekN), 34, TEXT, "heavy"); row.addSpacer(3); text(row, "일", 14, MUTED, "bold");
+    text(row, String(weekN), 44, TEXT, "heavy"); row.addSpacer(3); text(row, "일 운동", 14, MUTED, "bold");
+    w.addSpacer(4);
+    text(w, `이번 달 ${monthN}일`, 13, TEXT, "bold");
     w.addSpacer();
-    const g = w.addImage(grassImage(calc, now, 5, 9, 3)); g.centerAlignImage();
+    const badge = w.addStack();
+    badge.backgroundColor = todayDone ? PINK : CARD;
+    badge.cornerRadius = 9;
+    badge.setPadding(4, 9, 4, 9);
+    text(badge, todayDone ? "오늘 완료 ✓" : "오늘 아직!", 12, todayDone ? new Color("#111111") : TEXT, "bold");
     return w;
   }
 
@@ -173,11 +178,11 @@ try {
     (await (() => { const a = new Alert(); a.title = "운동 기록 위젯"; a.addAction("미리보기"); a.addAction("토큰 다시 넣기"); return a.present(); })()) === 1;
   const token = await getToken(forceAsk);
   if (!token) widget = errorWidget("Scriptable 앱에서 이 스크립트를 한 번 실행해서 토큰을 넣어주세요");
-  else widget = buildWidget(await loadData(token), config.widgetFamily || "medium");
+  else widget = buildWidget(await loadData(token), config.widgetFamily || (config.runsInWidget ? "medium" : "small"));
 } catch (e) {
   widget = errorWidget(String(e.message || e));
 }
 
 if (config.runsInWidget) Script.setWidget(widget);
-else await widget.presentMedium();
+else await widget.presentSmall();
 Script.complete();
